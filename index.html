@@ -1,0 +1,469 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--bg2:#141417;--bg3:#1a1a1f;
+  --card:#18181d;--card-hover:#1e1e24;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0f0f4;--text2:#8888a0;--text3:#55555f;
+  --accent:#7c6af7;--accent2:#6557e8;
+  --accent-glow:rgba(124,106,247,0.28);--accent-soft:rgba(124,106,247,0.13);
+  --red:rgba(255,80,80,0.85);--green:#4caf8a;--r:12px;--r2:9px;
+}
+#shell{display:flex;min-height:640px;background:var(--bg);border-radius:16px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;color:var(--text);position:relative}
+#sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:28px 16px;display:flex;flex-direction:column;gap:4px}
+.sidebar-logo{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-0.3px;padding:0 8px;margin-bottom:24px;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent-glow)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .18s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent)}
+.nav-item svg{flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;font-size:11px;font-weight:600;background:rgba(255,255,255,0.08);color:var(--text2);border-radius:20px;padding:2px 8px}
+.nav-item.active .nav-badge{background:var(--accent-soft);color:var(--accent)}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 28px 0}
+.page-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.page-title{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s}
+.icon-btn:hover{border-color:var(--border2);color:var(--text)}
+.add-btn{display:flex;align-items:center;gap:8px;padding:0 16px;height:34px;border-radius:9px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;box-shadow:0 2px 12px var(--accent-glow)}
+.add-btn:hover{background:var(--accent2)}
+.add-btn:active{transform:scale(.98)}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:20px 28px 0}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);font-weight:500;margin-bottom:6px}
+.stat-val{font-size:22px;font-weight:700;color:var(--text)}
+.stat-val.accent{color:var(--accent)}
+.stat-val.green{color:var(--green)}
+#content{flex:1;padding:20px 28px 28px;overflow-y:auto}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text3)}
+.progress-wrap{display:flex;align-items:center;gap:8px}
+.progress-bar{height:3px;width:80px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease}
+.progress-pct{font-size:11px;color:var(--text3);min-width:28px;text-align:right}
+.tabs{display:flex;gap:3px;background:var(--bg3);border-radius:9px;padding:3px;border:1px solid var(--border)}
+.tab{padding:5px 14px;font-size:12px;font-weight:500;border:none;background:none;color:var(--text2);cursor:pointer;border-radius:7px;transition:all .18s}
+.tab.active{background:var(--bg2);color:var(--text);border:1px solid var(--border2)}
+.task-list{display:flex;flex-direction:column;gap:6px}
+.task-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;display:flex;align-items:center;gap:12px;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s,opacity .18s;cursor:pointer;animation:fadeIn .25s ease;position:relative;user-select:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.task-card:hover{background:var(--card-hover);border-color:var(--border2)}
+.task-card:hover::after{content:'';position:absolute;right:52px;top:50%;transform:translateY(-50%);width:14px;height:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2355555f' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='3' y1='4' x2='11' y2='4'/%3E%3Cline x1='3' y1='7' x2='11' y2='7'/%3E%3Cline x1='3' y1='10' x2='11' y2='10'/%3E%3C/svg%3E");background-repeat:no-repeat;opacity:.5}
+.task-card.done{opacity:.4}
+.task-card.dragging{opacity:.5;transform:scale(1.02);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow),0 8px 24px rgba(0,0,0,.4);background:var(--card-hover);z-index:5}
+.task-card.drag-over{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-soft) inset}
+.drag-handle{width:18px;height:18px;flex-shrink:0;cursor:grab;color:var(--text3);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}
+.task-card:hover .drag-handle{opacity:1}
+.drag-handle:active{cursor:grabbing}
+.check-btn{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border2);background:none;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .18s}
+.check-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.check-btn.checked{background:var(--accent);border-color:var(--accent)}
+.check-btn svg{opacity:0;transition:opacity .15s}
+.check-btn.checked svg{opacity:1}
+.task-title{flex:1;font-size:14px;font-weight:500;color:var(--text);transition:all .18s;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-card.done .task-title{text-decoration:line-through;color:var(--text3)}
+.task-meta{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.meta-pill{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px 8px}
+.del-btn{width:28px;height:28px;border-radius:7px;border:none;background:none;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;opacity:0;flex-shrink:0}
+.task-card:hover .del-btn{opacity:1}
+.del-btn:hover{background:rgba(255,80,80,.1);color:var(--red)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0;gap:10px}
+.empty-icon{width:48px;height:48px;border-radius:14px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.empty-title{font-size:14px;font-weight:500;color:var(--text2)}
+.empty-sub{font-size:12px;color:var(--text3)}
+.modal-backdrop{display:none;position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);border-radius:16px;z-index:10;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;padding:24px;width:400px;animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-ttl{font-size:15px;font-weight:700}
+.close-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:none;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.close-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.field{margin-bottom:12px}
+.field label{font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:5px}
+.field input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--text);outline:none;font-family:inherit;transition:border-color .18s}
+.field input:focus{border-color:var(--accent)}
+.field input::placeholder{color:var(--text3)}
+.field input[type="date"]::-webkit-calendar-picker-indicator,
+.field input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(.4);cursor:pointer}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-footer{display:flex;gap:8px;margin-top:18px}
+.btn-cancel{flex:1;padding:10px;border:1px solid var(--border2);background:none;border-radius:8px;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .18s}
+.btn-cancel:hover{background:rgba(255,255,255,.04)}
+.btn-save{flex:2;padding:10px;border:none;background:var(--accent);border-radius:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .18s}
+.btn-save:hover{background:var(--accent2)}
+.btn-save:disabled{opacity:.35;cursor:not-allowed}
+.sort-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px 8px;margin-left:10px}
+</style>
+
+<div id="shell">
+  <div id="sidebar">
+    <div class="sidebar-logo"><div class="logo-dot"></div>Scheduled</div>
+    <button class="nav-item active" onclick="setTab('all',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+      Today
+      <span class="nav-badge" id="badge-all">0</span>
+    </button>
+    <button class="nav-item" onclick="setTab('pending',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      Pending
+      <span class="nav-badge" id="badge-pending">0</span>
+    </button>
+    <button class="nav-item" onclick="setTab('done',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Completed
+      <span class="nav-badge" id="badge-done">0</span>
+    </button>
+  </div>
+
+  <div id="main">
+    <div id="topbar">
+      <div>
+        <div class="page-label" id="dayLabel"></div>
+        <div class="page-title">Task &amp; Schedule</div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="Re-sort by time" onclick="resetOrder()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+        <button class="add-btn" onclick="openModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Task
+        </button>
+      </div>
+    </div>
+
+    <div id="stats">
+      <div class="stat"><div class="stat-label">Total tasks</div><div class="stat-val" id="s-total">0</div></div>
+      <div class="stat"><div class="stat-label">Pending</div><div class="stat-val accent" id="s-pending">0</div></div>
+      <div class="stat"><div class="stat-label">Completed</div><div class="stat-val green" id="s-done">0</div></div>
+    </div>
+
+    <div id="content">
+      <div class="section-header">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="section-title" id="sectionTitle">All Tasks</div>
+          <div class="tabs">
+            <button class="tab active" onclick="setTab('all',null,this)">All</button>
+            <button class="tab" onclick="setTab('pending',null,this)">Pending</button>
+            <button class="tab" onclick="setTab('done',null,this)">Done</button>
+          </div>
+          <div class="sort-badge">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="20" x2="12" y2="4"/><polyline points="5 11 12 4 19 11"/></svg>
+            Date · Time
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          <div class="progress-pct" id="progressPct">0%</div>
+        </div>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="handleBackdrop(event)">
+    <div class="modal" id="modal">
+      <div class="modal-head">
+        <div class="modal-ttl" id="modalTitle">New Task</div>
+        <button class="close-btn" onclick="closeModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <label>Task title</label>
+        <input type="text" id="taskInput" placeholder="What needs to be done?" maxlength="120"/>
+      </div>
+      <div class="field">
+        <label>Date (optional)</label>
+        <input type="date" id="dateInput"/>
+      </div>
+      <div class="time-row">
+        <div class="field"><label>Start time</label><input type="time" id="startInput"/></div>
+        <div class="field"><label>End time</label><input type="time" id="endInput"/></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-save" id="saveBtn" onclick="saveTask()">Add Task</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('ptasks_v3') || '[]');
+// migrate from old key
+if (!tasks.length) {
+  const old = JSON.parse(localStorage.getItem('ptasks_v2') || '[]');
+  if (old.length) { tasks = old.map((t,i) => ({...t, order: i})); }
+}
+let currentTab = 'all';
+let editingId = null;
+let dragSrcIdx = null;
+let isDragging = false;
+
+function save() { localStorage.setItem('ptasks_v3', JSON.stringify(tasks)); }
+
+// ── Sorting ──────────────────────────────────────────────
+function sortKey(t) {
+  const d = t.date || '9999-99-99';
+  const s = t.start || '99:99';
+  return d + s;
+}
+function autoSort() {
+  tasks.sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const ka = sortKey(a), kb = sortKey(b);
+    if (ka !== kb) return ka < kb ? -1 : 1;
+    return (a.order ?? 0) - (b.order ?? 0);
+  });
+  tasks.forEach((t, i) => t.order = i);
+  save();
+}
+function resetOrder() { autoSort(); render(); }
+
+// ── Tab ───────────────────────────────────────────────────
+function setTab(tab, navEl, tabEl) {
+  currentTab = tab;
+  if (navEl) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navEl.classList.add('active');
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['all','pending','done'][i] === tab));
+  }
+  if (tabEl) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach((n,i) => n.classList.toggle('active', ['all','pending','done'][i] === tab));
+  }
+  document.getElementById('sectionTitle').textContent = {all:'All Tasks',pending:'Pending',done:'Completed'}[tab];
+  render();
+}
+
+// ── Modal ─────────────────────────────────────────────────
+function openModal(id) {
+  editingId = id ?? null;
+  const isEdit = editingId !== null;
+  document.getElementById('modalTitle').textContent = isEdit ? 'Edit Task' : 'New Task';
+  document.getElementById('saveBtn').textContent = isEdit ? 'Save Changes' : 'Add Task';
+  document.getElementById('saveBtn').disabled = false;
+  if (isEdit) {
+    const t = tasks.find(t => t.id === editingId);
+    document.getElementById('taskInput').value = t.title;
+    document.getElementById('dateInput').value = t.date || '';
+    document.getElementById('startInput').value = t.start || '';
+    document.getElementById('endInput').value = t.end || '';
+  } else {
+    ['taskInput','dateInput','startInput','endInput'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('saveBtn').disabled = true;
+  }
+  document.getElementById('modalBackdrop').classList.add('open');
+  setTimeout(() => document.getElementById('taskInput').focus(), 50);
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  editingId = null;
+}
+function handleBackdrop(e) { if (e.target === document.getElementById('modalBackdrop')) closeModal(); }
+
+function saveTask() {
+  const title = document.getElementById('taskInput').value.trim();
+  if (!title) return;
+  const date = document.getElementById('dateInput').value;
+  const start = document.getElementById('startInput').value;
+  const end = document.getElementById('endInput').value;
+  if (editingId !== null) {
+    const t = tasks.find(t => t.id === editingId);
+    if (t) Object.assign(t, {title, date, start, end});
+  } else {
+    tasks.unshift({id: Date.now(), title, date, start, end, done: false, order: 0});
+  }
+  autoSort(); closeModal(); render();
+}
+
+// ── Task actions ──────────────────────────────────────────
+function toggleTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; autoSort(); render(); }
+}
+function deleteTask(id) { tasks = tasks.filter(t => t.id !== id); save(); render(); }
+
+// ── Helpers ───────────────────────────────────────────────
+function fmtDate(d) {
+  if (!d) return '';
+  const [,m,day] = d.split('-');
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m)-1] + ' ' + parseInt(day);
+}
+function fmtTime(t) {
+  if (!t) return '';
+  const [h,m] = t.split(':'), hh = parseInt(h);
+  return `${hh>12?hh-12:hh||12}:${m} ${hh>=12?'PM':'AM'}`;
+}
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Drag & Drop ───────────────────────────────────────────
+let dragSrcId = null;
+let touchStartY = 0, touchCard = null, touchPlaceholder = null, touchFilteredIds = [];
+
+function getFilteredIds() {
+  let filtered = [...tasks];
+  if (currentTab === 'pending') filtered = filtered.filter(t => !t.done);
+  if (currentTab === 'done') filtered = filtered.filter(t => t.done);
+  return filtered.map(t => t.id);
+}
+
+function onDragStart(e, id) {
+  dragSrcId = id;
+  isDragging = true;
+  e.dataTransfer.effectAllowed = 'move';
+  e.currentTarget.classList.add('dragging');
+}
+function onDragEnd(e) {
+  isDragging = false;
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.task-card').forEach(c => c.classList.remove('drag-over'));
+}
+function onDragOver(e, id) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.task-card').forEach(c => c.classList.remove('drag-over'));
+  if (id !== dragSrcId) {
+    const el = document.querySelector(`[data-id="${id}"]`);
+    if (el) el.classList.add('drag-over');
+  }
+}
+function onDrop(e, targetId) {
+  e.preventDefault();
+  if (dragSrcId === null || dragSrcId === targetId) return;
+  document.querySelectorAll('.task-card').forEach(c => c.classList.remove('drag-over'));
+  const filteredIds = getFilteredIds();
+  const srcIdx = filteredIds.indexOf(dragSrcId);
+  const tgtIdx = filteredIds.indexOf(targetId);
+  if (srcIdx === -1 || tgtIdx === -1) return;
+  filteredIds.splice(srcIdx, 1);
+  filteredIds.splice(tgtIdx, 0, dragSrcId);
+  // rebuild global order preserving non-filtered tasks interleaved
+  const allIds = tasks.map(t => t.id);
+  const filteredSet = new Set(filteredIds);
+  let fi = 0;
+  const newOrder = allIds.map(id => filteredSet.has(id) ? filteredIds[fi++] : id);
+  tasks = newOrder.map(id => tasks.find(t => t.id === id));
+  tasks.forEach((t,i) => t.order = i);
+  save(); render();
+}
+
+// touch drag
+function onTouchStart(e, id) {
+  touchCard = e.currentTarget;
+  dragSrcId = id;
+  touchFilteredIds = getFilteredIds();
+  touchStartY = e.touches[0].clientY;
+}
+function onTouchMove(e) {
+  if (!touchCard) return;
+  isDragging = true;
+  e.preventDefault();
+  const y = e.touches[0].clientY;
+  const cards = [...document.querySelectorAll('.task-card')];
+  cards.forEach(c => c.classList.remove('drag-over'));
+  let target = null;
+  for (const c of cards) {
+    const rect = c.getBoundingClientRect();
+    if (y >= rect.top && y <= rect.bottom && c.dataset.id != dragSrcId) { target = c; break; }
+  }
+  if (target) target.classList.add('drag-over');
+  touchCard.classList.add('dragging');
+}
+function onTouchEnd(e) {
+  if (!touchCard) return;
+  touchCard.classList.remove('dragging');
+  const target = document.querySelector('.task-card.drag-over');
+  if (target) {
+    const targetId = parseInt(target.dataset.id);
+    onDrop({preventDefault:()=>{}}, targetId);
+  }
+  document.querySelectorAll('.task-card').forEach(c => c.classList.remove('drag-over','dragging'));
+  touchCard = null; dragSrcId = null;
+  setTimeout(() => { isDragging = false; }, 100);
+}
+
+// ── Render ────────────────────────────────────────────────
+function render() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('dayLabel').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const pending = total - done;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-pending').textContent = pending;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('badge-all').textContent = total;
+  document.getElementById('badge-pending').textContent = pending;
+  document.getElementById('badge-done').textContent = done;
+
+  let filtered = [...tasks];
+  if (currentTab === 'pending') filtered = filtered.filter(t => !t.done);
+  if (currentTab === 'done') filtered = filtered.filter(t => t.done);
+
+  const list = document.getElementById('taskList');
+  if (!filtered.length) {
+    const msgs = {all:['No tasks yet','Click "New Task" to get started'],pending:['All caught up!','No pending tasks remaining'],done:['Nothing completed yet','Mark a task done to see it here']};
+    const [title,sub] = msgs[currentTab];
+    list.innerHTML = `<div class="empty"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#55555f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => {
+    const ds = fmtDate(t.date), ss = fmtTime(t.start), es = fmtTime(t.end);
+    const time = ss && es ? `${ss} – ${es}` : ss || es || '';
+    return `<div class="task-card${t.done?' done':''}" data-id="${t.id}"
+      draggable="true"
+      ondragstart="onDragStart(event,${t.id})"
+      ondragend="onDragEnd(event)"
+      ondragover="onDragOver(event,${t.id})"
+      ondrop="onDrop(event,${t.id})"
+      ontouchstart="onTouchStart(event,${t.id})"
+      ontouchmove="onTouchMove(event)"
+      ontouchend="onTouchEnd(event)"
+      onclick="handleCardClick(event,${t.id})">
+      <div class="drag-handle" onclick="event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="6" r="1.2" fill="currentColor"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/><circle cx="8" cy="18" r="1.2" fill="currentColor"/><circle cx="16" cy="6" r="1.2" fill="currentColor"/><circle cx="16" cy="12" r="1.2" fill="currentColor"/><circle cx="16" cy="18" r="1.2" fill="currentColor"/></svg>
+      </div>
+      <button class="check-btn${t.done?' checked':''}" onclick="event.stopPropagation();toggleTask(${t.id})" aria-label="${t.done?'Mark incomplete':'Mark complete'}">
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,6 5,9 10,3"/></svg>
+      </button>
+      <div class="task-title">${esc(t.title)}</div>
+      <div class="task-meta">
+        ${ds?`<div class="meta-pill"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>${ds}</div>`:''}
+        ${time?`<div class="meta-pill"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>${time}</div>`:''}
+      </div>
+      <button class="del-btn" onclick="event.stopPropagation();deleteTask(${t.id})" aria-label="Delete task">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function handleCardClick(e, id) {
+  if (isDragging) return;
+  openModal(id);
+}
+
+// ── Input listener ────────────────────────────────────────
+document.getElementById('taskInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveTask(); });
+document.getElementById('taskInput').addEventListener('input', e => {
+  if (!editingId) document.getElementById('saveBtn').disabled = !e.target.value.trim();
+});
+
+// ── Init ──────────────────────────────────────────────────
+autoSort();
+render();
+</script>
